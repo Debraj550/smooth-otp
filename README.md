@@ -1,83 +1,66 @@
-# SmoothOTP Component
+# SmoothOTP
 
-The `SmoothOTP` component is a flexible and user-friendly React component for inputting One-Time Passwords (OTPs). It supports two modes (`slots` and `single-field`), copy-pasting in the `slots` mode (including support for Android and iOS), and customizable styling.
+A one-time-password input for React. It moves to the next box as you type, goes back on Backspace, and spreads a pasted code across the boxes.
 
-## Features
-
-- **Two Modes**:  
-  - `slots`: Separate input boxes for each OTP digit.  
-  - `single-field`: A single input box for the entire OTP.  
-
-- **Copy-Paste Support**: Allows users to paste the OTP directly into the `slots` mode, with the pasted value distributed across the fields automatically.  
-
-- **Keyboard Navigation**:  
-  - Auto-focus on the next field after entering a digit.  
-  - Backspace moves focus to the previous field if the current field is empty.  
-
-- **Customization**:  
-  - Configurable length of OTP.  
-  - Custom class names for styling.  
-  - Adjustable spacing between inputs in `slots` mode.
-
-## Installation
+[![npm](https://img.shields.io/npm/v/smooth-otp)](https://www.npmjs.com/package/smooth-otp) [![license](https://img.shields.io/npm/l/smooth-otp)](LICENSE)
 
 ```bash
 npm install smooth-otp
 ```
 
-## Component API
-![alt text](image.png)
+## Use it
 
+```tsx
+import { SmoothOTP } from "smooth-otp";
 
-## Example Usage
-
-```bash
-import React from "react";
-import { SmoothOTP } from "./SmoothOTP";
-
-const App = () => {
-  const handleComplete = (otp: string) => {
-    console.log("Completed OTP:", otp);
-  };
-
-  return (
-    <SmoothOTP
-      length={6}
-      type="slots"
-      onComplete={handleComplete}
-    />
-  );
-};
-
-export default App;
+export function VerifyCode() {
+  return <SmoothOTP length={6} onComplete={(code) => console.log(code)} />;
+}
 ```
 
-## Advance Customization 
+`onComplete` runs once every box is filled. No stylesheet import is needed, because the styles come with the component.
+
+In the Next.js App Router, use it in a file that starts with `"use client"`.
+
+## What it handles
+
+- **Typing:** only digits are accepted, and focus moves forward by itself
+- **Backspace:** on an empty box, it moves to the one before
+- **Pasting:** works in any box, and drops spaces and dashes, so `123-456` is fine
+- **Phones:** opens the number keypad, and is marked as a one-time code so the phone can suggest it from a message
+- **Screen readers:** each box is announced with its position, such as "Digit 2 of 6"
+
+## Props
+
+| Prop | Type | Default | What it does |
+|---|---|---|---|
+| `onComplete` | `(otp: string) => void` | required | Receives the full code |
+| `length` | `number` | `6` | Number of digits |
+| `type` | `"slots" \| "single-field"` | `"slots"` | Separate boxes, or one field. See the known issues |
+| `className` | `string` | `""` | Classes for the wrapper |
+| `inputClassName` | `string` | `""` | Classes for each input |
+| `separator` | `string` | `"-"` | Shown between boxes. Use `""` for none |
+| `separatorClassName` | `string` | `"text-black"` | Classes for the separator |
+| `spacing` | `number \| string` | `2` | Has no effect at the moment. See the known issues |
+
+## Known issues in 2.0.9
+
+- With `type="single-field"`, `onComplete` is not called. Use the default `slots` until this is fixed.
+- `spacing` does nothing. Set the gap with your own class in `className` instead.
+- The package lists React 17 and 18. React 19 is not supported yet, so npm will report a conflict there.
+- The included styles contain Tailwind's base reset, which can change the look of other elements on the page.
+
+## Work on it
 
 ```bash
-<SmoothOTP
-  length={4}
-  type="slots"
-  onComplete={(otp) => console.log(otp)} 
-  className="custom-otp-container"  // you can use tailwind classes here for outer layer
-  inputClassName="custom-otp-input" // you can use tailwind classes here for inner layer
-  spacing={10}
-/>
+git clone https://github.com/Debraj550/smooth-otp.git
+cd smooth-otp
+npm install
+npm run build
 ```
 
-## Contributing
-- We welcome contributions! Follow these steps:
-- Fork the repository.
-- Create a branch for your feature or bug fix.
-- Submit a pull request describing your changes.
-
+The whole component is in [`src/SmoothOTP.tsx`](src/SmoothOTP.tsx). Issues and pull requests are welcome.
 
 ## License
-This project is licensed under the MIT License.
 
-
-
-## Upcoming Features 
-- AUTO OTP Read for mobile devices (Android / IOS)
-- AUTO OTP Read for desktop browsers (https://developer.chrome.com/docs/identity/cross-device-webotp)
-- ARIA attribute addition
+[MIT](LICENSE)
