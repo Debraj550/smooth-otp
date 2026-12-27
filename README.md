@@ -2,7 +2,7 @@
 
 A one-time-password input for React. It moves to the next box as you type, goes back on Backspace, and spreads a pasted code across the boxes.
 
-[![npm](https://img.shields.io/npm/v/smooth-otp)](https://www.npmjs.com/package/smooth-otp) [![license](https://img.shields.io/npm/l/smooth-otp)](LICENSE)
+[See it on npm](https://www.npmjs.com/package/smooth-otp)
 
 ```bash
 npm install smooth-otp
