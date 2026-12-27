@@ -1,6 +1,6 @@
 # SmoothOTP
 
-A one-time-password input for React. It moves to the next box as you type, goes back on Backspace, and spreads a pasted code across the boxes.
+A one-time-password input for React. It moves to the next box as you type, and spreads a pasted or autofilled code across the boxes.
 
 [See it on npm](https://www.npmjs.com/package/smooth-otp)
 
@@ -18,37 +18,42 @@ export function VerifyCode() {
 }
 ```
 
-`onComplete` runs once every box is filled. No stylesheet import is needed, because the styles come with the component.
-
-In the Next.js App Router, use it in a file that starts with `"use client"`.
+`onComplete` runs when the last missing digit goes in. The styles come with the component, so there is no stylesheet to import. It works in React 17, 18 and 19. In the Next.js App Router, use it in a client component, because `onComplete` is a function.
 
 ## What it handles
 
 - **Typing:** only digits are accepted, and focus moves forward by itself
-- **Backspace:** on an empty box, it moves to the one before
-- **Pasting:** works in any box, and drops spaces and dashes, so `123-456` is fine
-- **Phones:** opens the number keypad, and is marked as a one-time code so the phone can suggest it from a message
+- **Correcting:** typing over a digit replaces it, Backspace on an empty box deletes the one before, and the arrow keys move between boxes
+- **Pasting:** spaces and dashes are dropped, so `123-456` is fine
+- **Phones:** opens the number keypad, and accepts a code suggested from a message
 - **Screen readers:** each box is announced with its position, such as "Digit 2 of 6"
 
 ## Props
 
 | Prop | Type | Default | What it does |
 |---|---|---|---|
-| `onComplete` | `(otp: string) => void` | required | Receives the full code |
+| `onComplete` | `(otp: string) => void` | required | Receives the full code. Runs again if a digit is then changed |
 | `length` | `number` | `6` | Number of digits |
-| `type` | `"slots" \| "single-field"` | `"slots"` | Separate boxes, or one field. See the known issues |
+| `type` | `"slots" \| "single-field"` | `"slots"` | Separate boxes, or one field |
+| `autoFocus` | `boolean` | `true` | Focus the input when it appears |
+| `spacing` | `number \| string` | `0.5rem` | Gap between boxes. `4` means `1rem`, as in Tailwind. Text such as `"12px"` is used as it is |
+| `separator` | `string` | `"-"` | Shown between boxes. Use `""` for none |
 | `className` | `string` | `""` | Classes for the wrapper |
 | `inputClassName` | `string` | `""` | Classes for each input |
-| `separator` | `string` | `"-"` | Shown between boxes. Use `""` for none |
-| `separatorClassName` | `string` | `"text-black"` | Classes for the separator |
-| `spacing` | `number \| string` | `2` | Has no effect at the moment. See the known issues |
+| `separatorClassName` | `string` | `""` | Classes for the separator |
+| `aria-label` | `string` | `"One-time code"` | What screen readers call the whole input |
 
-## Known issues in 2.0.9
+## Styling
 
-- With `type="single-field"`, `onComplete` is not called. Use the default `slots` until this is fixed.
-- `spacing` does nothing. Set the gap with your own class in `className` instead.
-- The package lists React 17 and 18. React 19 is not supported yet, so npm will report a conflict there.
-- The included styles contain Tailwind's base reset, which can change the look of other elements on the page.
+Your classes win over the built-in ones:
+
+```tsx
+<SmoothOTP onComplete={verify} separator="" inputClassName="my-otp-box" />
+```
+
+Tailwind 4 puts its classes in a layer, which any normal style beats. Add `!` there, as in `inputClassName="border-red-500!"`.
+
+Upgrading from version 2? See the [changelog](CHANGELOG.md).
 
 ## Work on it
 
@@ -56,7 +61,7 @@ In the Next.js App Router, use it in a file that starts with `"use client"`.
 git clone https://github.com/Debraj550/smooth-otp.git
 cd smooth-otp
 npm install
-npm run build
+npm run check   # types, tests, build and package checks
 ```
 
 The whole component is in [`src/SmoothOTP.tsx`](src/SmoothOTP.tsx). Issues and pull requests are welcome.

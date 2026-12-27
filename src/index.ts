@@ -1,2 +1,1 @@
-export { SmoothOTP } from "./SmoothOTP";
-export type { SmoothOTPProps } from "./SmoothOTP";
+export { SmoothOTP, type SmoothOTPProps } from "./SmoothOTP";
